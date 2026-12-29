@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=NexiliumOS
+Description=NexiliumOS logo on a dark background
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/nexiliumos
+ScriptFile=/usr/share/plymouth/themes/nexiliumos/nexiliumos.script

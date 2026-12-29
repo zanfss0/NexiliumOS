@@ -50,6 +50,10 @@ PACKAGES=(
     libgl1-mesa-dri
     libglx-mesa0
 
+    # Tela de boot
+    plymouth
+    plymouth-label
+
     # Navegador
     firefox-esr
 

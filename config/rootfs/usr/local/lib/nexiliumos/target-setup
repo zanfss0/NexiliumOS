@@ -131,7 +131,7 @@ desktop() {
 
     if [ "$1" = "minimal" ]; then
         purge_installed "${KDE_PACKAGES[@]}" "${GRAPHICAL_PACKAGES[@]}"
-        rm -rf /etc/sddm.conf.d /usr/share/backgrounds/nexiliumos
+        rm -rf /etc/sddm.conf.d /usr/share/sddm/themes/debian-breeze
         rm -f /etc/X11/default-display-manager \
             /etc/systemd/system/display-manager.service \
             /etc/skel/.config/autostart/nexiliumos-wallpaper.desktop \

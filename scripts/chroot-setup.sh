@@ -60,6 +60,11 @@ ln -sf ../usr/lib/os-release /etc/os-release
 # Texto acima do login em modo texto; o agetty troca \S, \n e \l.
 printf '%s\n\n' '\S{PRETTY_NAME} \n \l' > /etc/issue
 
+echo "==> Tela de boot..."
+install -m 644 "$STAGING/calamares/branding/nexiliumos/logo.png" \
+    /usr/share/plymouth/themes/nexiliumos/logo.png
+plymouth-set-default-theme nexiliumos
+
 echo "==> Gerando locales (sem isso o KDE/SDDM podem crashar ao subir a sessão)..."
 for locale in en_US.UTF-8 pt_BR.UTF-8; do
     sed -i "s/^# *\(${locale} UTF-8\)/\1/" /etc/locale.gen

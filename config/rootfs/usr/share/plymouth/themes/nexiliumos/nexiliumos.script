@@ -1,0 +1,56 @@
+// O logo.png é copiado do branding do Calamares pelo chroot-setup.sh.
+Window.SetBackgroundTopColor(0.106, 0.114, 0.137);
+Window.SetBackgroundBottomColor(0.106, 0.114, 0.137);
+
+center_x = Window.GetX() + Window.GetWidth() / 2;
+center_y = Window.GetY() + Window.GetHeight() / 2;
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(center_x - logo.image.GetWidth() / 2);
+logo.sprite.SetY(center_y - logo.image.GetHeight() / 2 - 40);
+
+tick = 0;
+fun refresh_callback() {
+    tick++;
+    logo.sprite.SetOpacity(0.8 + 0.2 * Math.Cos(tick / 25));
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun show_text(sprite, text, y) {
+    image = Image.Text(text, 1, 1, 1);
+    sprite.SetImage(image);
+    sprite.SetPosition(center_x - image.GetWidth() / 2, y, 10);
+    sprite.SetOpacity(1);
+}
+
+// Senha do disco criptografado
+prompt_sprite = Sprite();
+bullets_sprite = Sprite();
+message_sprite = Sprite();
+
+fun password_callback(prompt, bullets) {
+    dots = "";
+    for (i = 0; i < bullets; i++) dots += "*";
+    if (bullets == 0) dots = "_";
+    show_text(prompt_sprite, prompt, center_y + 130);
+    show_text(bullets_sprite, dots, center_y + 165);
+}
+Plymouth.SetDisplayPasswordFunction(password_callback);
+
+fun question_callback(prompt, entry) {
+    show_text(prompt_sprite, prompt, center_y + 130);
+    show_text(bullets_sprite, entry + "_", center_y + 165);
+}
+Plymouth.SetDisplayQuestionFunction(question_callback);
+
+fun normal_callback() {
+    prompt_sprite.SetOpacity(0);
+    bullets_sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(normal_callback);
+
+fun message_callback(text) {
+    show_text(message_sprite, text, center_y + 210);
+}
+Plymouth.SetMessageFunction(message_callback);
