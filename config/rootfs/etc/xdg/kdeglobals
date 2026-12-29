@@ -1,0 +1,3 @@
+# Tem prioridade sobre o tema do Debian em /usr/share/desktop-base/kf5-settings.
+[KDE]
+LookAndFeelPackage=org.nexiliumos.desktop

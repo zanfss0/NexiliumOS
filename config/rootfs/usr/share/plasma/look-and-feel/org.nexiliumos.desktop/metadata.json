@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Id": "org.nexiliumos.desktop",
+        "Name": "NexiliumOS",
+        "Description": "NexiliumOS default look and feel",
+        "License": "GPL-3.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

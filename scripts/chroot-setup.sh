@@ -60,6 +60,10 @@ ln -sf ../usr/lib/os-release /etc/os-release
 # Texto acima do login em modo texto; o agetty troca \S, \n e \l.
 printf '%s\n\n' '\S{PRETTY_NAME} \n \l' > /etc/issue
 
+echo "==> Papel de parede padrão do Plasma..."
+install -D -m 644 /usr/share/backgrounds/nexiliumos/sla.png \
+    /usr/share/wallpapers/NexiliumOS/contents/images/1920x1080.png
+
 echo "==> Tela de boot..."
 install -m 644 "$STAGING/calamares/branding/nexiliumos/logo.png" \
     /usr/share/plymouth/themes/nexiliumos/logo.png
@@ -88,6 +92,28 @@ echo "==> Criando usuário liveuser (removido do sistema instalado pelo Calamare
 groupadd -r -f nopasswdlogin  # -r: deixa o GID 1000 para o usuário
 useradd -m -s /bin/bash -G sudo,audio,video,plugdev,nopasswdlogin liveuser
 echo "liveuser:live" | chpasswd
+# No live, a tela não bloqueia nem apaga e o PC não suspende: isso pediria senha
+# ou interromperia uma instalação em andamento.
+cat > /home/liveuser/.config/kscreenlockerrc << 'LOCK'
+[Daemon]
+Autolock=false
+LockOnResume=false
+Timeout=0
+LOCK
+cat > /home/liveuser/.config/powerdevilrc << 'POWER'
+[AC][Display]
+TurnOffDisplayWhenIdle=false
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[Battery][Display]
+TurnOffDisplayWhenIdle=false
+
+[Battery][SuspendAndShutdown]
+AutoSuspendAction=0
+POWER
+chown -R liveuser:liveuser /home/liveuser/.config
 
 echo "==> Habilitando login sem senha para o grupo nopasswdlogin..."
 # O Debian não reconhece esse grupo nativamente. O ^auth no grep é necessário:
@@ -103,6 +129,11 @@ echo /usr/bin/sddm > /etc/X11/default-display-manager
 systemctl enable --force sddm.service
 systemctl enable NetworkManager accounts-daemon
 systemctl set-default graphical.target
+
+# O live-config sobrescreveria a nossa config do SDDM a cada boot; o arquivo de
+# estado faz ele considerar essa parte já configurada.
+mkdir -p /var/lib/live/config
+touch /var/lib/live/config/sddm
 
 echo "==> Guardando cópia permanente da lista de pacotes no sistema..."
 install -D -m 644 "$STAGING/packages.list" /etc/nexiliumos/packages.list
