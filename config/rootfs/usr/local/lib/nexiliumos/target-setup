@@ -135,13 +135,19 @@ desktop() {
     apt-mark manual network-manager sudo >/dev/null
     if [ "${#install[@]}" -gt 0 ]; then
         apt-mark manual sddm >/dev/null
-        apt-get install -y "${install[@]}" sddm-theme-debian-maui \
-            fonts-noto-cjk fonts-noto-color-emoji
+        install+=(sddm-theme-debian-maui fonts-noto-cjk fonts-noto-color-emoji)
+        # Baixa tudo antes de remover o KDE: se a internet cair, a falha
+        # acontece aqui, com o sistema ainda inteiro.
+        apt-get install -y --download-only "${install[@]}"
+        apt-get install -y sddm-theme-debian-maui
+        # O KDE sai ANTES de o outro desktop entrar; senão o apt considera
+        # KMail, Okular etc. suficientes e eles ficam no lugar dos próprios.
+        purge_installed "${KDE_PACKAGES[@]}"
+        apt-get install -y "${install[@]}"
         cat > /usr/share/sddm/themes/debian-maui/theme.conf.user << 'THEME'
 [General]
 background=/usr/share/backgrounds/nexiliumos/sla.png
 THEME
-        purge_installed "${KDE_PACKAGES[@]}"
         rm -rf /usr/share/sddm/themes/debian-breeze \
             /usr/share/plasma/look-and-feel/org.nexiliumos.desktop
         rm -f /etc/xdg/kdeglobals
