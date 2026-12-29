@@ -114,16 +114,19 @@ purge_installed() {
 # Instala o desktop escolhido e, se não for o KDE, remove o Plasma da imagem.
 desktop() {
     local install=()
+    # O agente do polkit e o de notificações vão explícitos: sem isso o apt
+    # atende a essas dependências instalando o Cinnamon inteiro.
     case "$1" in
         kde | minimal) ;;
-        mate) install=(task-mate-desktop) ;;
-        xfce) install=(task-xfce-desktop) ;;
+        mate) install=(task-mate-desktop mate-polkit mate-notification-daemon) ;;
+        xfce) install=(task-xfce-desktop mate-polkit xfce4-notifyd) ;;
         cinnamon) install=(task-cinnamon-desktop) ;;
         budgie)
             # O budgie-desktop não traz os aplicativos básicos.
             install=(budgie-desktop labwc swaylock xwayland xdg-desktop-portal-gtk
                 nemo nemo-fileroller file-roller gnome-terminal
-                gnome-text-editor eog atril gnome-calculator)
+                gnome-text-editor eog atril gnome-calculator
+                mate-polkit notification-daemon)
             ;;
         *)
             echo "ERRO: desktop desconhecido: '$1'" >&2
