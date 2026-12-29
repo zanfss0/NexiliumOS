@@ -58,3 +58,9 @@ Usuário da sessão live: `liveuser`, senha `live`. Ele não vai para o sistema 
 | `scripts/build.sh` | Gera a ISO |
 | `scripts/chroot-setup.sh` | Configura o sistema dentro do chroot |
 | `scripts/check.sh` | Verifica scripts e configs sem gerar a ISO |
+
+## Licença
+
+Os scripts e configurações deste repositório são distribuídos sob a
+[GPL-3.0](LICENSE). Os pacotes incluídos na ISO mantêm suas próprias licenças; os
+firmwares non-free são proprietários e redistribuídos conforme os termos de cada um.
