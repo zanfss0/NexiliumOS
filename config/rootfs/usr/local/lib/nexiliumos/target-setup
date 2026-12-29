@@ -87,7 +87,10 @@ PINS
 
 # Tudo que só serve ao KDE Plasma da imagem; o resto sai pelo autoremove.
 KDE_PACKAGES=(task-kde-desktop kde-standard kde-plasma-desktop plasma-desktop
-    plasma-workspace plasma-nm kdialog)
+    plasma-workspace plasma-nm kdialog systemsettings dolphin konsole kwrite
+    kfind konq-plugins kwalletmanager
+    # O tema de login Breeze depende das bibliotecas do Plasma.
+    sddm-theme-breeze sddm-theme-debian-breeze)
 
 # Na instalação mínima sai também o que é comum a qualquer interface gráfica.
 GRAPHICAL_PACKAGES=(sddm firefox-esr gnome-keyring gsettings-desktop-schemas
@@ -104,7 +107,8 @@ purge_installed() {
     if [ "${#remove[@]}" -gt 0 ]; then
         apt-get purge -y "${remove[@]}"
     fi
-    apt-get autoremove --purge -y
+    # Por padrão o apt guarda o que é apenas "sugerido" por outro pacote.
+    apt-get -o APT::AutoRemove::SuggestsImportant=false autoremove --purge -y
 }
 
 # Instala o desktop escolhido e, se não for o KDE, remove o Plasma da imagem.
@@ -115,7 +119,12 @@ desktop() {
         mate) install=(task-mate-desktop) ;;
         xfce) install=(task-xfce-desktop) ;;
         cinnamon) install=(task-cinnamon-desktop) ;;
-        budgie) install=(budgie-desktop labwc swaylock) ;;
+        budgie)
+            # O budgie-desktop não traz os aplicativos básicos.
+            install=(budgie-desktop labwc swaylock xwayland xdg-desktop-portal-gtk
+                nemo nemo-fileroller file-roller gnome-terminal
+                gnome-text-editor eog atril gnome-calculator)
+            ;;
         *)
             echo "ERRO: desktop desconhecido: '$1'" >&2
             exit 2
@@ -126,8 +135,16 @@ desktop() {
     apt-mark manual network-manager sudo >/dev/null
     if [ "${#install[@]}" -gt 0 ]; then
         apt-mark manual sddm >/dev/null
-        apt-get install -y "${install[@]}"
+        apt-get install -y "${install[@]}" sddm-theme-debian-maui \
+            fonts-noto-cjk fonts-noto-color-emoji
+        cat > /usr/share/sddm/themes/debian-maui/theme.conf.user << 'THEME'
+[General]
+background=/usr/share/backgrounds/nexiliumos/sla.png
+THEME
         purge_installed "${KDE_PACKAGES[@]}"
+        rm -rf /usr/share/sddm/themes/debian-breeze \
+            /usr/share/plasma/look-and-feel/org.nexiliumos.desktop
+        rm -f /etc/xdg/kdeglobals
     fi
 
     if [ "$1" = "minimal" ]; then
