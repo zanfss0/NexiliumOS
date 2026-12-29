@@ -19,10 +19,10 @@ strings:
     versionedName:         "NexiliumOS"
     shortVersionedName:    "NexiliumOS"
     bootloaderEntryName:   "NexiliumOS"
-    productUrl:            "https://github.com/zanfss0/NexiliumOS"
-    supportUrl:            "https://github.com/zanfss0/NexiliumOS/issues"
-    knownIssuesUrl:        "https://github.com/zanfss0/NexiliumOS/issues"
-    releaseNotesUrl:       "https://github.com/zanfss0/NexiliumOS/releases"
+    productUrl:            "https://github.com/Caeluum/NexiliumOS"
+    supportUrl:            "https://github.com/Caeluum/NexiliumOS/issues"
+    knownIssuesUrl:        "https://github.com/Caeluum/NexiliumOS/issues"
+    releaseNotesUrl:       "https://github.com/Caeluum/NexiliumOS/releases"
 
 images:
     # productLogo/productIcon continuam usados em outras telas (sobre, etc).
@@ -37,7 +37,7 @@ slideshowAPI: 1
 slideshow: "show.qml"
 
 style:
-   sidebarBackground:    "#1B1D23"
-   sidebarText:          "#FFFFFF"
-   sidebarTextSelect:    "#3D7EFF"
-   sidebarTextHighlight: "#3D7EFF"
+   SidebarBackground:        "#1B1D23"
+   SidebarText:              "#FFFFFF"
+   SidebarBackgroundCurrent: "#3D7EFF"
+   SidebarTextCurrent:       "#FFFFFF"

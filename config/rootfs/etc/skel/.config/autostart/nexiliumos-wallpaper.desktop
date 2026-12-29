@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=NexiliumOS Wallpaper
+Exec=/usr/local/bin/nexiliumos-wallpaper.sh
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Executado como root (pkexec) pelo nexiliumos-installer.
+#
+# O "calamares -c" recebe um DIRETÓRIO, não um arquivo, e dentro dele só lê
+# "settings.conf". Por isso ativamos o modo escolhido copiando-o para o
+# caminho padrão e abrimos o Calamares sem -c.
+set -euo pipefail
+
+case "${1:-}" in
+    offline | online) ;;
+    *)
+        echo "uso: $0 offline|online" >&2
+        exit 2
+        ;;
+esac
+
+install -m 644 "/etc/calamares/settings-$1.conf" /etc/calamares/settings.conf
+exec /usr/bin/calamares

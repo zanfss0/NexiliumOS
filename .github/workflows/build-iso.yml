@@ -3,10 +3,34 @@ name: Build NexiliumOS ISO
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", ".gitignore"]
+  pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verificar scripts e configs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck python3-yaml
+          bash scripts/check.sh
+
   build:
+    needs: check
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 120
 
@@ -19,6 +43,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             debootstrap \
+            debian-archive-keyring \
             squashfs-tools \
             xorriso \
             grub-pc-bin \
@@ -34,10 +59,14 @@ jobs:
 
       - name: Upload Gofile
         run: |
-          RESPONSE=$(curl -s -F "file=@output/NexiliumOS.iso" "https://upload.gofile.io/uploadfile?folderId=j3q")
+          RESPONSE=$(curl -fsS --retry 3 --retry-all-errors -F "file=@output/NexiliumOS.iso" "https://upload.gofile.io/uploadfile?folderId=j3q")
           echo "Response: $RESPONSE"
-          LINK=$(echo "$RESPONSE" | jq -r '.data.downloadPage')
-          echo "Link: $LINK"
-          echo "# NexiliumOS Build #${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Download:** $LINK" >> $GITHUB_STEP_SUMMARY
+          # Sem link válido o jq -e falha, e o job também.
+          LINK=$(echo "$RESPONSE" | jq -er 'select(.status == "ok") | .data.downloadPage')
+          {
+            echo "# NexiliumOS Build #${{ github.run_number }}"
+            echo ""
+            echo "**Download:** $LINK"
+            echo ""
+            echo "**SHA256:** \`$(cut -d' ' -f1 output/NexiliumOS.iso.sha256)\`"
+          } >> "$GITHUB_STEP_SUMMARY"

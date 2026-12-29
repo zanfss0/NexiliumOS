@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+# Ajustes do sistema INSTALADO. O Calamares roda este script dentro do chroot
+# do disco de destino (ver shellprocess-*.conf e contextualprocess-*.conf). Nunca rode no sistema live.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+is_installed() {
+    [ "$(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null)" = "installed" ]
+}
+
+# Remove tudo que só faz sentido no live: login automático, login sem senha,
+# permissão do instalador e atalhos. Precisa rodar ANTES do módulo "users",
+# que copia o /etc/skel para a home do novo usuário.
+live_cleanup() {
+    rm -f /etc/sddm.conf.d/nexiliumos-live.conf \
+        /etc/polkit-1/rules.d/45-nexiliumos-live.rules \
+        /usr/share/polkit-1/actions/org.nexiliumos.installer.policy \
+        /var/lib/AccountsService/users/liveuser \
+        /etc/skel/Desktop/calamares.desktop \
+        /usr/local/bin/nexiliumos-installer \
+        /usr/local/lib/nexiliumos/run-calamares
+
+    sed -i '/^auth.*pam_succeed_if\.so user ingroup nopasswdlogin/d' /etc/pam.d/sddm
+
+    if getent group nopasswdlogin >/dev/null; then
+        groupdel nopasswdlogin
+    fi
+
+    # Não deixa a instalação continuar se a conta de senha pública sobrar.
+    if getent passwd liveuser >/dev/null; then
+        echo "ERRO: o usuário liveuser ainda existe no sistema instalado." >&2
+        exit 1
+    fi
+}
+
+# O sid só tem o kernel estável mais recente. O LTS vem do Debian 13 (trixie),
+# que recebe correções de segurança; o pin impede que o sid o substitua e que
+# qualquer outro pacote passe a vir do trixie.
+kernel() {
+    case "$1" in
+        stable)
+            apt-get install -y linux-image-amd64 linux-headers-amd64
+            return
+            ;;
+        lts) ;;
+        *)
+            echo "ERRO: kernel desconhecido: '$1'" >&2
+            exit 2
+            ;;
+    esac
+
+    cat > /etc/apt/sources.list.d/nexiliumos-kernel-lts.list << 'SOURCES'
+deb http://deb.debian.org/debian trixie main
+deb http://security.debian.org/debian-security trixie-security main
+SOURCES
+    cat > /etc/apt/preferences.d/nexiliumos-kernel-lts << 'PINS'
+Package: *
+Pin: release n=trixie*
+Pin-Priority: 100
+
+Package: linux-image-amd64 linux-headers-amd64
+Pin: release n=trixie*
+Pin-Priority: 1001
+PINS
+    apt-get update
+    apt-get install -y --allow-downgrades linux-image-amd64 linux-headers-amd64
+
+    # O GRUB inicia sempre a versão mais alta, então o kernel do sid precisa
+    # sair. Só remove depois de confirmar que o LTS está instalado.
+    local lts pkg version remove=()
+    lts="$(dpkg-query -W -f='${Depends}' linux-image-amd64 | grep -oE 'linux-image-[0-9][^ ,]*' | head -n1)"
+    if [ -z "$lts" ] || ! is_installed "$lts"; then
+        echo "ERRO: o kernel LTS não foi instalado." >&2
+        exit 1
+    fi
+    version="${lts#linux-image-}"
+    for pkg in $(dpkg-query -W -f='${Package}\n' 'linux-image-[0-9]*' 'linux-headers-[0-9]*-amd64' 2>/dev/null); do
+        if is_installed "$pkg" && [[ "$pkg" != *"-$version" ]]; then
+            remove+=("$pkg")
+        fi
+    done
+    if [ "${#remove[@]}" -gt 0 ]; then
+        apt-get purge -y "${remove[@]}"
+    fi
+}
+
+# Tudo que só serve ao KDE Plasma da imagem; o resto sai pelo autoremove.
+KDE_PACKAGES=(task-kde-desktop kde-standard kde-plasma-desktop plasma-desktop
+    plasma-workspace plasma-nm kdialog)
+
+# Na instalação mínima sai também o que é comum a qualquer interface gráfica.
+GRAPHICAL_PACKAGES=(sddm firefox-esr gnome-keyring gsettings-desktop-schemas
+    xserver-xorg x11-xserver-utils mesa-utils libgl1-mesa-dri libglx-mesa0
+    task-desktop)
+
+purge_installed() {
+    local pkg remove=()
+    for pkg in "$@"; do
+        if is_installed "$pkg"; then
+            remove+=("$pkg")
+        fi
+    done
+    if [ "${#remove[@]}" -gt 0 ]; then
+        apt-get purge -y "${remove[@]}"
+    fi
+    apt-get autoremove --purge -y
+}
+
+# Instala o desktop escolhido e, se não for o KDE, remove o Plasma da imagem.
+desktop() {
+    local install=()
+    case "$1" in
+        kde | minimal) ;;
+        mate) install=(task-mate-desktop) ;;
+        xfce) install=(task-xfce-desktop) ;;
+        cinnamon) install=(task-cinnamon-desktop) ;;
+        budgie) install=(budgie-desktop labwc swaylock) ;;
+        *)
+            echo "ERRO: desktop desconhecido: '$1'" >&2
+            exit 2
+            ;;
+    esac
+
+    # O apt-mark evita que o autoremove leve o que vale para todos.
+    apt-mark manual network-manager sudo >/dev/null
+    if [ "${#install[@]}" -gt 0 ]; then
+        apt-mark manual sddm >/dev/null
+        apt-get install -y "${install[@]}"
+        purge_installed "${KDE_PACKAGES[@]}"
+    fi
+
+    if [ "$1" = "minimal" ]; then
+        purge_installed "${KDE_PACKAGES[@]}" "${GRAPHICAL_PACKAGES[@]}"
+        rm -rf /etc/sddm.conf.d /usr/share/backgrounds/nexiliumos
+        rm -f /etc/X11/default-display-manager \
+            /etc/systemd/system/display-manager.service \
+            /etc/skel/.config/autostart/nexiliumos-wallpaper.desktop \
+            /usr/local/bin/nexiliumos-wallpaper.sh
+        systemctl set-default multi-user.target
+    else
+        # Os outros desktops trazem o lightdm; o SDDM continua sendo o padrão.
+        echo /usr/bin/sddm > /etc/X11/default-display-manager
+        systemctl enable --force sddm.service
+    fi
+
+    # Último passo da instalação que usa estes arquivos.
+    rm -rf /etc/calamares
+    rm -f /usr/local/lib/nexiliumos/target-setup
+    rmdir --ignore-fail-on-non-empty /usr/local/lib/nexiliumos
+}
+
+case "${1:-}" in
+    live-cleanup) live_cleanup ;;
+    kernel) kernel "${2:-}" ;;
+    desktop) desktop "${2:-}" ;;
+    *)
+        echo "uso: $0 live-cleanup | kernel stable|lts | desktop kde|mate|xfce|cinnamon|budgie|minimal" >&2
+        exit 2
+        ;;
+esac
