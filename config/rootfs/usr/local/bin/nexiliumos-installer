@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Pergunta se a instalação é offline ou online e abre o Calamares.
+# Asks whether to install offline or online, then opens Calamares.
 set -uo pipefail
 
-if ! MODE="$(kdialog --title "NexiliumOS" --menu "Selecione o método de instalação do NexiliumOS:" \
-    offline "Offline (KDE Plasma ou instalação mínima)" \
-    online  "Online (permite escolher o ambiente desktop e o kernel)")"; then
-    exit 0  # cancelou ou fechou o diálogo
+if ! MODE="$(kdialog --title "NexiliumOS" --menu "Choose how to install NexiliumOS:" \
+    offline "Offline (KDE Plasma or minimal install)" \
+    online  "Online (choose the desktop environment and kernel)")"; then
+    exit 0  # dialog cancelled or closed
 fi
 
-# No Wayland, o Calamares roda como root via Xwayland e precisa desta permissão.
+# On Wayland, Calamares runs as root through Xwayland and needs this permission.
 xhost +si:localuser:root >/dev/null 2>&1 || true
 pkexec /usr/local/lib/nexiliumos/run-calamares "$MODE"
 STATUS=$?

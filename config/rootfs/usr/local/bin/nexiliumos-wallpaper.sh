@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# NexiliumOS - aplica o wallpaper padrão no ambiente desktop detectado.
-# Roda uma vez no primeiro login; a entrada de autostart se remove
-# sozinha no final pra não sobrescrever wallpaper trocado pelo usuário
-# depois.
+# NexiliumOS - applies the default wallpaper to the detected desktop environment.
+# Runs once, on first login; the autostart entry removes itself at the end so it
+# never overwrites a wallpaper the user picks later.
 set -uo pipefail
 
 WALLPAPER="/usr/share/backgrounds/nexiliumos/sla.png"
@@ -38,9 +37,9 @@ case "$DE_LOWER" in
             pcmanfm --set-wallpaper="$WALLPAPER" 2>/dev/null
         ;;
     *gnome*|*budgie*|*unity*|*)
-        # Fallback pro schema do GNOME: cobre GNOME e Budgie (que usa o
-        # mesmo backend gsettings), e serve de default genérico caso
-        # XDG_CURRENT_DESKTOP não seja reconhecido acima.
+        # Falls back to the GNOME schema: covers GNOME and Budgie (which uses the
+        # same gsettings backend) and is the generic default when
+        # XDG_CURRENT_DESKTOP isn't recognized above.
         command -v gsettings >/dev/null 2>&1 && {
             gsettings set org.gnome.desktop.background picture-uri "file://$WALLPAPER"
             gsettings set org.gnome.desktop.background picture-uri-dark "file://$WALLPAPER" 2>/dev/null || true

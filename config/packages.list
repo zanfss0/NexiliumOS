@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Pacotes base do NexiliumOS
-# Este arquivo é usado (source) pelo chroot-setup.sh, não é executado sozinho.
+# NexiliumOS base packages
+# This file is sourced by chroot-setup.sh; it isn't run on its own.
 
 PACKAGES=(
-    # Utilitários essenciais
+    # Essential utilities
     sudo
     curl
     wget
@@ -15,7 +15,7 @@ PACKAGES=(
     linux-image-amd64
     linux-headers-amd64
 
-    # Rede
+    # Network
     network-manager
     plasma-nm
 
@@ -26,7 +26,7 @@ PACKAGES=(
     live-config-systemd
     systemd-sysv
 
-    # Base de sessão / D-Bus / Polkit
+    # Session base / D-Bus / Polkit
     dbus
     dbus-user-session
     polkitd
@@ -35,31 +35,31 @@ PACKAGES=(
     locales
 
     # Desktop: KDE Plasma
-    # (o suporte a Wayland já vem embutido no plasma-workspace no sid/Plasma 6,
-    # não existe mais o pacote separado plasma-workspace-wayland)
+    # (Wayland support is built into plasma-workspace in sid/Plasma 6; the
+    # separate plasma-workspace-wayland package no longer exists)
     task-kde-desktop
     gsettings-desktop-schemas
     gnome-keyring
 
     # Display Manager: SDDM
-    # (nativo do KDE; o gdm3 no sid depende do gnome-shell inteiro)
+    # (native to KDE; gdm3 in sid depends on the whole gnome-shell)
     sddm
 
-    # Suporte gráfico (Xorg/Xwayland + fallback de renderização)
+    # Graphics support (Xorg/Xwayland + rendering fallback)
     xserver-xorg
     mesa-utils
     libgl1-mesa-dri
     libglx-mesa0
 
-    # Tela de boot
+    # Boot splash
     plymouth
     plymouth-label
 
-    # Navegador
+    # Browser
     firefox-esr
 
-    # Instalador
-    # (sem calamares-settings-debian: a config completa está em config/calamares)
+    # Installer
+    # (no calamares-settings-debian: the full config is in config/calamares)
     calamares
     kdialog
     x11-xserver-utils
@@ -74,32 +74,32 @@ PACKAGES=(
     efibootmgr
     console-setup
 
-    # Instalação com disco criptografado (LUKS)
+    # Installation on an encrypted disk (LUKS)
     cryptsetup
     cryptsetup-initramfs
     keyutils
 
-    # Compilação de módulos de kernel (ex: VirtualBox Guest Additions)
+    # Building kernel modules (e.g. VirtualBox Guest Additions)
     build-essential
     dkms
 )
 
-# Firmwares (inclusive non-free): Wi-Fi, vídeo, áudio e Bluetooth funcionando já
-# no live e no sistema instalado. Não dependem da versão do kernel, então servem
-# ao estável e ao LTS. Ficam separados porque o Debian às vezes divide ou renomeia
-# esses pacotes: um nome que sumir vira aviso em vez de derrubar o build.
+# Firmware (including non-free) for Wi-Fi, graphics, audio and Bluetooth, both in
+# the live session and in the installed system. It doesn't depend on the kernel
+# version, so it serves both stable and LTS. Kept separate because Debian sometimes
+# splits or renames these packages: a missing name is a warning, not a failed build.
 FIRMWARE=(
     firmware-linux
     firmware-linux-free
     firmware-linux-nonfree
     firmware-misc-nonfree
 
-    # Vídeo
+    # Graphics
     firmware-amd-graphics
     firmware-intel-graphics
     firmware-nvidia-graphics
 
-    # Wi-Fi e rede
+    # Wi-Fi and network
     firmware-iwlwifi
     firmware-realtek
     firmware-atheros
@@ -110,12 +110,12 @@ FIRMWARE=(
     firmware-bnx2
     firmware-bnx2x
 
-    # Áudio e Bluetooth
+    # Audio and Bluetooth
     firmware-sof-signed
     firmware-intel-sound
     bluez-firmware
 
-    # Microcódigo do processador
+    # CPU microcode
     intel-microcode
     amd64-microcode
 )

@@ -23,7 +23,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verificar scripts e configs
+      - name: Check scripts and configs
         run: |
           sudo apt-get update
           sudo apt-get install -y shellcheck python3-yaml
@@ -39,7 +39,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Instalar dependências
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -53,28 +53,33 @@ jobs:
             mtools \
             dosfstools \
             jq \
-            curl
+            curl \
+            zip \
+            7zip
 
       - name: Build NexiliumOS
         run: sudo bash scripts/build.sh
 
-      # O release aceita até 2 GB por arquivo, por isso a ISO vai em partes.
-      - name: Dividir a ISO para o release
+      # Releases accept up to 2 GB per file and the ISO barely compresses, so the
+      # zip is split into volumes (.z01 + .zip).
+      - name: Zip the ISO for the release
         if: github.ref_type == 'tag'
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           ISO="NexiliumOS-$VERSION.iso"
-          # O build termina antes daqui; o rootfs só ocuparia o disco do runner.
+          # The build is done by now; the rootfs would only fill the runner's disk.
           sudo rm -rf --one-file-system /opt/nexilium-rootfs /opt/nexilium-iso
           mkdir release
-          split -b 1900M -d -a 1 --numeric-suffixes=1 output/NexiliumOS.iso "release/$ISO.parte"
+          # zip follows the link, so the ISO gets its versioned name inside the archive.
+          ln -s output/NexiliumOS.iso "$ISO"
+          zip -q -s 1900m "release/NexiliumOS-$VERSION.zip" "$ISO"
           HASH="$(cut -d' ' -f1 output/NexiliumOS.iso.sha256)"
           cd release
-          cat "$ISO".parte* | sha256sum | grep -q "^$HASH "
-          sha256sum "$ISO".parte* > SHA256SUMS
+          7z x -so "NexiliumOS-$VERSION.zip" | sha256sum | grep -q "^$HASH "
+          sha256sum NexiliumOS-* > SHA256SUMS
           echo "$HASH  $ISO" >> SHA256SUMS
 
-      - name: Guardar as partes para o release
+      - name: Store the release files
         if: github.ref_type == 'tag'
         uses: actions/upload-artifact@v4
         with:
@@ -84,9 +89,9 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      # Com o secret GOFILE_TOKEN a ISO vai para a conta do Gofile; sem ele, o
-      # envio é anônimo. No release o Gofile é só um extra e não derruba o job.
-      - name: Upload Gofile
+      # With the GOFILE_TOKEN secret the ISO goes to the Gofile account; without it,
+      # the upload is anonymous. In a release Gofile is an extra and can't fail the job.
+      - name: Upload to Gofile
         continue-on-error: ${{ github.ref_type == 'tag' }}
         env:
           GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
@@ -95,10 +100,10 @@ jobs:
           if [ -n "$GOFILE_TOKEN" ]; then
               AUTH=(-H "Authorization: Bearer $GOFILE_TOKEN")
           fi
-          # A resposta não vai para o log: ela traz o token do envio anônimo.
+          # The response is not logged: it contains the anonymous upload's token.
           RESPONSE=$(curl -fsS --retry 3 --retry-all-errors "${AUTH[@]}" -F "file=@output/NexiliumOS.iso" "https://upload.gofile.io/uploadfile")
           echo "Status: $(echo "$RESPONSE" | jq -r .status)"
-          # Sem link válido o jq -e falha, e o job também.
+          # Without a valid link jq -e fails, and so does the job.
           LINK=$(echo "$RESPONSE" | jq -er 'select(.status == "ok") | .data.downloadPage')
           {
             echo "# NexiliumOS Build #${{ github.run_number }}"
@@ -108,7 +113,7 @@ jobs:
             echo "**SHA256:** \`$(cut -d' ' -f1 output/NexiliumOS.iso.sha256)\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # Só roda ao criar uma tag v*; é a única etapa que pode escrever no repositório.
+  # Only runs when a v* tag is created; the only job that can write to the repository.
   release:
     needs: build
     if: github.ref_type == 'tag'
@@ -123,24 +128,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Baixar as partes
+      - name: Download the release files
         uses: actions/download-artifact@v4
         with:
           name: release
           path: release/
 
-      - name: Publicar o release
+      - name: Publish the release
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           (cd release && sha256sum -c --ignore-missing SHA256SUMS)
           HASH="$(grep "  NexiliumOS-$VERSION.iso\$" release/SHA256SUMS | cut -d' ' -f1)"
           sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHA256@/$HASH/g" \
               .github/release-notes.md > notes.md
-          # Fica como rascunho até todos os arquivos subirem. Se o release já
-          # foi criado pelo site junto com a tag, só recebe os arquivos.
+          # Stays a draft until every file is uploaded. If the release was already
+          # created on the website along with the tag, it gets the files, plus the
+          # download instructions when its text doesn't have them.
           if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
               gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
                   --title "NexiliumOS $VERSION" --notes-file notes.md
+          else
+              gh release view "$GITHUB_REF_NAME" --json body --jq .body > body.md
+              if ! grep -q '^## Download' body.md; then
+                  { cat body.md; echo; cat notes.md; } > full.md
+                  gh release edit "$GITHUB_REF_NAME" --notes-file full.md
+              fi
           fi
           gh release upload "$GITHUB_REF_NAME" release/* --clobber
           gh release edit "$GITHUB_REF_NAME" --draft=false

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Ajustes do sistema INSTALADO. O Calamares roda este script dentro do chroot
-# do disco de destino (ver shellprocess-*.conf e contextualprocess-*.conf). Nunca rode no sistema live.
+# Adjusts the INSTALLED system. Calamares runs this script inside the target
+# disk's chroot (see shellprocess-*.conf and contextualprocess-*.conf). Never run
+# it on the live system.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
@@ -8,9 +9,9 @@ is_installed() {
     [ "$(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null)" = "installed" ]
 }
 
-# Remove tudo que só faz sentido no live: login automático, login sem senha,
-# permissão do instalador e atalhos. Precisa rodar ANTES do módulo "users",
-# que copia o /etc/skel para a home do novo usuário.
+# Removes everything that only makes sense in the live session: autologin,
+# passwordless login, installer permission and shortcuts. Must run BEFORE the
+# "users" module, which copies /etc/skel to the new user's home.
 live_cleanup() {
     rm -f /etc/sddm.conf.d/nexiliumos-live.conf \
         /etc/polkit-1/rules.d/45-nexiliumos-live.rules \
@@ -27,16 +28,16 @@ live_cleanup() {
         groupdel nopasswdlogin
     fi
 
-    # Não deixa a instalação continuar se a conta de senha pública sobrar.
+    # Stops the installation if the account with the public password is still there.
     if getent passwd liveuser >/dev/null; then
-        echo "ERRO: o usuário liveuser ainda existe no sistema instalado." >&2
+        echo "ERROR: the liveuser account still exists in the installed system." >&2
         exit 1
     fi
 }
 
-# O sid só tem o kernel estável mais recente. O LTS vem do Debian 13 (trixie),
-# que recebe correções de segurança; o pin impede que o sid o substitua e que
-# qualquer outro pacote passe a vir do trixie.
+# Sid only has the latest stable kernel. The LTS one comes from Debian 13 (trixie),
+# which gets security fixes; the pin keeps sid from replacing it and any other
+# package from being pulled from trixie.
 kernel() {
     case "$1" in
         stable)
@@ -45,7 +46,7 @@ kernel() {
             ;;
         lts) ;;
         *)
-            echo "ERRO: kernel desconhecido: '$1'" >&2
+            echo "ERROR: unknown kernel: '$1'" >&2
             exit 2
             ;;
     esac
@@ -66,12 +67,12 @@ PINS
     apt-get update
     apt-get install -y --allow-downgrades linux-image-amd64 linux-headers-amd64
 
-    # O GRUB inicia sempre a versão mais alta, então o kernel do sid precisa
-    # sair. Só remove depois de confirmar que o LTS está instalado.
+    # GRUB always boots the highest version, so the sid kernel has to go. It is
+    # only removed after confirming that the LTS one is installed.
     local lts pkg version remove=()
     lts="$(dpkg-query -W -f='${Depends}' linux-image-amd64 | grep -oE 'linux-image-[0-9][^ ,]*' | head -n1)"
     if [ -z "$lts" ] || ! is_installed "$lts"; then
-        echo "ERRO: o kernel LTS não foi instalado." >&2
+        echo "ERROR: the LTS kernel was not installed." >&2
         exit 1
     fi
     version="${lts#linux-image-}"
@@ -85,14 +86,14 @@ PINS
     fi
 }
 
-# Tudo que só serve ao KDE Plasma da imagem; o resto sai pelo autoremove.
+# Everything that only serves the image's KDE Plasma; autoremove takes the rest.
 KDE_PACKAGES=(task-kde-desktop kde-standard kde-plasma-desktop plasma-desktop
     plasma-workspace plasma-nm kdialog systemsettings dolphin konsole kwrite
     kfind konq-plugins kwalletmanager
-    # O tema de login Breeze depende das bibliotecas do Plasma.
+    # The Breeze login theme depends on the Plasma libraries.
     sddm-theme-breeze sddm-theme-debian-breeze)
 
-# Na instalação mínima sai também o que é comum a qualquer interface gráfica.
+# The minimal install also drops what is common to any graphical interface.
 GRAPHICAL_PACKAGES=(sddm firefox-esr gnome-keyring gsettings-desktop-schemas
     xserver-xorg x11-xserver-utils mesa-utils libgl1-mesa-dri libglx-mesa0
     task-desktop)
@@ -107,45 +108,45 @@ purge_installed() {
     if [ "${#remove[@]}" -gt 0 ]; then
         apt-get purge -y "${remove[@]}"
     fi
-    # Por padrão o apt guarda o que é apenas "sugerido" por outro pacote.
+    # By default apt keeps whatever another package merely "suggests".
     apt-get -o APT::AutoRemove::SuggestsImportant=false autoremove --purge -y
 }
 
-# Instala o desktop escolhido e, se não for o KDE, remove o Plasma da imagem.
+# Installs the chosen desktop and, if it isn't KDE, removes the image's Plasma.
 desktop() {
     local install=()
-    # O agente do polkit e o de notificações vão explícitos: sem isso o apt
-    # atende a essas dependências instalando o Cinnamon inteiro.
+    # The polkit and notification agents are listed explicitly: otherwise apt
+    # satisfies those dependencies by installing all of Cinnamon.
     case "$1" in
         kde | minimal) ;;
         mate) install=(task-mate-desktop mate-polkit mate-notification-daemon) ;;
         xfce) install=(task-xfce-desktop mate-polkit xfce4-notifyd) ;;
         cinnamon) install=(task-cinnamon-desktop) ;;
         budgie)
-            # O budgie-desktop não traz os aplicativos básicos.
-            # O gsettings (libglib2.0-bin) aplica o papel de parede.
+            # budgie-desktop doesn't bring the basic applications.
+            # gsettings (libglib2.0-bin) applies the wallpaper.
             install=(budgie-desktop libglib2.0-bin labwc swaylock xwayland xdg-desktop-portal-gtk
                 nemo nemo-fileroller file-roller gnome-terminal
                 gnome-text-editor eog atril gnome-calculator
                 mate-polkit notification-daemon)
             ;;
         *)
-            echo "ERRO: desktop desconhecido: '$1'" >&2
+            echo "ERROR: unknown desktop: '$1'" >&2
             exit 2
             ;;
     esac
 
-    # O apt-mark evita que o autoremove leve o que vale para todos.
+    # apt-mark keeps autoremove from taking what every install needs.
     apt-mark manual network-manager sudo >/dev/null
     if [ "${#install[@]}" -gt 0 ]; then
         apt-mark manual sddm >/dev/null
         install+=(sddm-theme-debian-maui fonts-noto-cjk fonts-noto-color-emoji)
-        # Baixa tudo antes de remover o KDE: se a internet cair, a falha
-        # acontece aqui, com o sistema ainda inteiro.
+        # Downloads everything before removing KDE: if the connection drops, it
+        # fails here, with the system still intact.
         apt-get install -y --download-only "${install[@]}"
         apt-get install -y sddm-theme-debian-maui
-        # O KDE sai ANTES de o outro desktop entrar; senão o apt considera
-        # KMail, Okular etc. suficientes e eles ficam no lugar dos próprios.
+        # KDE goes out BEFORE the other desktop comes in; otherwise apt considers
+        # KMail, Okular etc. good enough and they replace the desktop's own apps.
         purge_installed "${KDE_PACKAGES[@]}"
         apt-get install -y "${install[@]}"
         cat > /usr/share/sddm/themes/debian-maui/theme.conf.user << 'THEME'
@@ -166,12 +167,12 @@ THEME
             /usr/local/bin/nexiliumos-wallpaper.sh
         systemctl set-default multi-user.target
     else
-        # Os outros desktops trazem o lightdm; o SDDM continua sendo o padrão.
+        # The other desktops bring lightdm; SDDM stays the default.
         echo /usr/bin/sddm > /etc/X11/default-display-manager
         systemctl enable --force sddm.service
     fi
 
-    # Último passo da instalação que usa estes arquivos.
+    # Last installation step that uses these files.
     rm -rf /etc/calamares
     rm -f /usr/local/lib/nexiliumos/target-setup
     rmdir --ignore-fail-on-non-empty /usr/local/lib/nexiliumos
@@ -182,7 +183,7 @@ case "${1:-}" in
     kernel) kernel "${2:-}" ;;
     desktop) desktop "${2:-}" ;;
     *)
-        echo "uso: $0 live-cleanup | kernel stable|lts | desktop kde|mate|xfce|cinnamon|budgie|minimal" >&2
+        echo "usage: $0 live-cleanup | kernel stable|lts | desktop kde|mate|xfce|cinnamon|budgie|minimal" >&2
         exit 2
         ;;
 esac

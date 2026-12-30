@@ -13,8 +13,8 @@ Presentation
         onTriggered: presentation.goToNextSlide()
     }
 
-    // API 1 do Calamares: onActivate/onLeave controlam o timer quando a
-    // página do slideshow entra/sai de foco.
+    // Calamares API 1: onActivate/onLeave control the timer when the
+    // slideshow page gains/loses focus.
     function onActivate() {
         advanceTimer.running = true
     }
@@ -29,7 +29,7 @@ Presentation
 
             Text {
                 anchors.centerIn: parent
-                text: "Bem-vindo ao NexiliumOS"
+                text: "Welcome to NexiliumOS"
                 color: "#FFFFFF"
                 font.pixelSize: 42
                 font.bold: true

@@ -1,4 +1,4 @@
-// O logo.png é copiado do branding do Calamares pelo chroot-setup.sh.
+// logo.png is copied from the Calamares branding by chroot-setup.sh.
 Window.SetBackgroundTopColor(0.106, 0.114, 0.137);
 Window.SetBackgroundBottomColor(0.106, 0.114, 0.137);
 
@@ -24,7 +24,7 @@ fun show_text(sprite, text, y) {
     sprite.SetOpacity(1);
 }
 
-// Senha do disco criptografado
+// Encrypted disk password
 prompt_sprite = Sprite();
 bullets_sprite = Sprite();
 message_sprite = Sprite();

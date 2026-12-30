@@ -3,12 +3,10 @@
  "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-  <!-- allow_gui: sem isso o pkexec descarta DISPLAY e a janela não abre. -->
+  <!-- allow_gui: without it pkexec drops DISPLAY and the window doesn't open. -->
   <action id="org.nexiliumos.installer.run">
     <description>Run the NexiliumOS installer</description>
-    <description xml:lang="pt_BR">Executar o instalador do NexiliumOS</description>
     <message>Authentication is required to install NexiliumOS</message>
-    <message xml:lang="pt_BR">É necessário se autenticar para instalar o NexiliumOS</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
