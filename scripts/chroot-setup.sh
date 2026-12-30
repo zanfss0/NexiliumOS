@@ -60,9 +60,18 @@ ln -sf ../usr/lib/os-release /etc/os-release
 # Texto acima do login em modo texto; o agetty troca \S, \n e \l.
 printf '%s\n\n' '\S{PRETTY_NAME} \n \l' > /etc/issue
 
-echo "==> Papel de parede padrão do Plasma..."
+echo "==> Papel de parede padrão..."
 install -D -m 644 /usr/share/backgrounds/nexiliumos/sla.png \
     /usr/share/wallpapers/NexiliumOS/contents/images/1920x1080.png
+# Fundo inicial do Xfce4, MATE e Cinnamon; ganha do Debian pela prioridade (70).
+update-alternatives --install /usr/share/images/desktop-base/desktop-background \
+    desktop-background /usr/share/backgrounds/nexiliumos/sla.png 100
+
+echo "==> Avatar padrão dos usuários..."
+# O /etc/skel/.face.icon é um link para este arquivo.
+dpkg-divert --quiet --local --rename --divert /usr/share/desktop-base/skel-face \
+    --add /etc/skel/.face
+install -m 644 "$STAGING/calamares/branding/nexiliumos/logo.png" /etc/skel/.face
 
 echo "==> Tela de boot..."
 install -m 644 "$STAGING/calamares/branding/nexiliumos/logo.png" \

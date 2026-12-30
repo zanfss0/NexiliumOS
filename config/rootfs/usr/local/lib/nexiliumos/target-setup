@@ -123,7 +123,8 @@ desktop() {
         cinnamon) install=(task-cinnamon-desktop) ;;
         budgie)
             # O budgie-desktop não traz os aplicativos básicos.
-            install=(budgie-desktop labwc swaylock xwayland xdg-desktop-portal-gtk
+            # O gsettings (libglib2.0-bin) aplica o papel de parede.
+            install=(budgie-desktop libglib2.0-bin labwc swaylock xwayland xdg-desktop-portal-gtk
                 nemo nemo-fileroller file-roller gnome-terminal
                 gnome-text-editor eog atril gnome-calculator
                 mate-polkit notification-daemon)
