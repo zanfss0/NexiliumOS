@@ -16,6 +16,18 @@ sudo bash scripts/build.sh
 O resultado fica em `output/NexiliumOS.iso`, junto com o `.sha256`. Cada push na
 `main` também gera a ISO no GitHub Actions; o link aparece no resumo da execução.
 
+### Publicar um release
+
+Atualize a versão em `config/os-release` e crie uma tag na `main`:
+
+```bash
+git tag v1.0
+git push origin v1.0
+```
+
+O GitHub Actions gera a ISO, divide em partes de até 2 GB e publica o release com
+o SHA256. O texto vem de `.github/release-notes.md`.
+
 ## Instalar
 
 Abra **Install NexiliumOS** na área de trabalho e escolha:
