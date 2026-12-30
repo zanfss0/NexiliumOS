@@ -31,7 +31,10 @@ for pkg in "${FIRMWARE[@]}"; do
 done
 
 echo "==> Installing all NexiliumOS packages (${#PACKAGES[@]} packages)..."
-apt-get install -y "${PACKAGES[@]}"
+# The trailing "-" keeps these out: extra weights and rare scripts that Plasma's
+# fonts-noto recommendation would add (over 600 MB installed).
+apt-get install -y "${PACKAGES[@]}" \
+    fonts-noto- fonts-noto-extra- fonts-noto-ui-extra- fonts-noto-cjk-extra-
 
 echo "==> Applying NexiliumOS files..."
 # After apt, so no package overwrites or conflicts with our files.
@@ -154,7 +157,7 @@ rm -rf /var/lib/apt/lists/*
 rm -rf /tmp/nexiliumos-build
 
 echo "==> Regenerating the initramfs (makes sure the live-boot hooks get into the initrd)..."
-update-initramfs -u -k all
+COMPRESSLEVEL=19 update-initramfs -u -k all
 
 # Empty on purpose: systemd generates a new machine-id on every ISO boot. If the
 # file didn't exist, dbus and logind would fail and the graphical session would crash.

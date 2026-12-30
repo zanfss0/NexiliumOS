@@ -114,6 +114,7 @@ jobs:
           echo "Status: $(echo "$RESPONSE" | jq -r .status)"
           # Without a valid link jq -e fails, and so does the job.
           LINK=$(echo "$RESPONSE" | jq -er 'select(.status == "ok") | .data.downloadPage')
+          echo "Download: $LINK"
           {
             echo "# NexiliumOS Build #${{ github.run_number }}"
             echo ""

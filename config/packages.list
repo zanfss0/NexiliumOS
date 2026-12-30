@@ -55,6 +55,12 @@ PACKAGES=(
     plymouth
     plymouth-label
 
+    # Fonts
+    fonts-noto-core
+    fonts-noto-cjk
+    fonts-noto-color-emoji
+    fonts-noto-mono
+
     # Browser
     firefox-esr
 

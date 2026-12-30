@@ -89,7 +89,10 @@ cp "$INITRD_FILE" "$ISO_ROOT/boot/initrd.img"
 cp config/grub-live.cfg "$ISO_ROOT/boot/grub/grub.cfg"
 
 echo "==> Creating the squashfs..."
-mksquashfs "$ROOTFS" "$ISO_ROOT/live/filesystem.squashfs" -comp xz -noappend -no-progress
+# The initrd is already in the ISO's /boot and the installer creates a new one, so
+# the squashfs doesn't carry a second copy.
+mksquashfs "$ROOTFS" "$ISO_ROOT/live/filesystem.squashfs" -comp xz -b 1M -Xbcj x86 \
+    -noappend -no-progress -wildcards -e 'boot/initrd.img-*'
 
 echo "==> Creating the bootable ISO..."
 grub-mkrescue -o "$OUTPUT/$ISO_NAME" "$ISO_ROOT" -- -volid "NEXILIUMOS"
