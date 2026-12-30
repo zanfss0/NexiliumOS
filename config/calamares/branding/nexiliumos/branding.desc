@@ -1,11 +1,11 @@
 ---
 componentName: nexiliumos
 
-# Força a barra lateral clássica (ícone + texto por etapa), sem depender
-# de nenhum arquivo QML customizado que a gente não tem.
+# Forces the classic sidebar (icon + text per step), which doesn't depend on
+# any custom QML file.
 sidebar: widget
 
-# Estilo de janela do welcome (mantém o padrão do Calamares, só troca textos/imagem)
+# Welcome window style (keeps the Calamares default, only changes text/image)
 welcomeStyleCalamares: true
 welcomeExpandingLogo: true
 
@@ -14,8 +14,8 @@ strings:
     shortProductName:     "NexiliumOS"
     version:               "1.0"
     shortVersion:          "1.0"
-    # versionedName/shortVersionedName SEM número de versão de propósito:
-    # é isso que aparece na frase "Welcome to the Calamares installer for %1"
+    # versionedName/shortVersionedName have NO version number on purpose:
+    # this is what appears in the sentence "Welcome to the Calamares installer for %1"
     versionedName:         "NexiliumOS"
     shortVersionedName:    "NexiliumOS"
     bootloaderEntryName:   "NexiliumOS"
@@ -25,12 +25,11 @@ strings:
     releaseNotesUrl:       "https://github.com/zanfss0/NexiliumOS/releases"
 
 images:
-    # productLogo/productIcon continuam usados em outras telas (sobre, etc).
+    # productLogo/productIcon are still used on other screens (about, etc).
     productLogo:           "logo.png"
     productIcon:            "logo.png"
-    # productWelcome é a imagem central da tela de boas-vindas (onde aparecia
-    # o logo do Debian). Aponta pra um PNG 1x1 transparente = fica sem nada,
-    # por enquanto, até vocês terem uma arte definitiva.
+    # productWelcome is the central image of the welcome screen. It points to a
+    # transparent 1x1 PNG, so nothing is shown until there is final artwork.
     productWelcome:         "welcome-blank.png"
 
 slideshowAPI: 1

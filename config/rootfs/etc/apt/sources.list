@@ -1,5 +1,3 @@
-# Sid (unstable) não tem as suites "-security" e "-updates" separadas
-# que o stable/trixie tem — no sid, tudo (inclusive correções de
-# segurança) entra direto na suite principal. Por isso aqui é só uma
-# linha, ao contrário do sources.list do trixie que tinha três.
+# Sid (unstable) has no separate "-security" and "-updates" suites like stable
+# does: everything, including security fixes, goes straight into the main suite.
 deb http://deb.debian.org/debian sid main contrib non-free non-free-firmware

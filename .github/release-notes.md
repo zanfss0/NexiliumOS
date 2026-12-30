@@ -1,44 +1,37 @@
-**NexiliumOS @VERSION@**, uma distribuição baseada no Debian Sid, com cinco desktops e dois kernels à escolha.
+**NexiliumOS @VERSION@** is a customizable and fast Linux distribution based on Debian Sid, with a choice of five desktops and two kernels.
 
-## Baixar
+## Download
 
-O GitHub limita cada arquivo a 2 GB, por isso a ISO vem em duas partes. Baixe `NexiliumOS-@VERSION@.iso.parte1` e `NexiliumOS-@VERSION@.iso.parte2` na mesma pasta e junte:
+GitHub limits each file to 2 GB, so the ISO comes as a zip in two volumes:
 
-**Linux**
-```bash
-cat NexiliumOS-@VERSION@.iso.parte1 NexiliumOS-@VERSION@.iso.parte2 > NexiliumOS-@VERSION@.iso
-sha256sum NexiliumOS-@VERSION@.iso
-```
+1. Download `NexiliumOS-@VERSION@.zip` **and** `NexiliumOS-@VERSION@.z01` into the same folder.
+2. Open the `.zip` with [7-Zip](https://www.7-zip.org) or WinRAR and extract it. The extractor built into Windows doesn't support multi-volume zips. On Linux: `7z x NexiliumOS-@VERSION@.zip`
 
-**Windows (Prompt de Comando)**
-```bat
-copy /b NexiliumOS-@VERSION@.iso.parte1+NexiliumOS-@VERSION@.iso.parte2 NexiliumOS-@VERSION@.iso
-certutil -hashfile NexiliumOS-@VERSION@.iso SHA256
-```
-
-O resultado deve ser:
+SHA256 of `NexiliumOS-@VERSION@.iso`:
 `@SHA256@`
 
-## O que tem
+To check it, use `certutil -hashfile NexiliumOS-@VERSION@.iso SHA256` on Windows or `sha256sum NexiliumOS-@VERSION@.iso` on Linux.
 
-- **Desktops:** KDE Plasma, MATE, Xfce4, Cinnamon, Budgie (labwc) ou instalação mínima, só em modo texto.
-- **Kernels:** estável, o mais recente do Debian Sid, ou LTS (6.12).
-- Firmwares non-free de Wi-Fi, vídeo, áudio e Bluetooth.
-- Instalação offline (KDE ou mínima) ou online (todos os desktops e kernels).
+## What's included
 
-Requisitos do instalador: 1 GB de RAM e 15 GB de disco. O Secure Boot precisa estar desativado. Usuário da sessão live: `liveuser`, senha `live`.
+- **Desktops:** KDE Plasma, MATE, Xfce4, Cinnamon, Budgie (labwc), or a minimal text-mode install.
+- **Kernels:** stable, the latest from Debian Sid, or LTS (6.12).
+- Non-free firmware for Wi-Fi, graphics, audio and Bluetooth.
+- Offline installation (KDE or minimal) or online (every desktop and kernel).
 
-## Testes e limitações
+Installer requirements: 1 GB of RAM and 15 GB of disk, with Secure Boot disabled. Live session user: `liveuser`, password `live`.
 
-Esta ISO foi gerada automaticamente pelo GitHub Actions, com os pacotes do Debian Sid do dia. Os testes foram feitos em uma ISO anterior, gerada com os mesmos scripts.
+## Testing and limitations
 
-**Testado em máquina virtual:** a ISO abre em BIOS e em UEFI, e os seis tipos de sistema foram instalados e ligados.
+This ISO was built automatically by GitHub Actions with that day's Debian Sid packages. The tests below were run on earlier ISOs built with the same scripts.
 
-**Ainda não testado:**
-- Computador real.
-- As etapas de particionamento, usuário, idioma e teclado do instalador.
-- Instalação em UEFI e com disco criptografado.
+**Tested in virtual machines:** the ISO boots on BIOS and UEFI, and all six system types were installed and booted.
 
-Faça backup dos seus dados e, de preferência, experimente antes em uma máquina virtual. Problemas podem ser relatados nas [Issues](https://github.com/zanfss0/NexiliumOS/issues).
+**Not tested yet:**
+- Real hardware.
+- The installer's partitioning, user, language and keyboard steps.
+- Installing on UEFI or on an encrypted disk.
 
-Licença: GPL-3.0.
+Back up your data and, if possible, try it in a virtual machine first. Report problems in the [Issues](https://github.com/zanfss0/NexiliumOS/issues).
+
+License: GPL-3.0.

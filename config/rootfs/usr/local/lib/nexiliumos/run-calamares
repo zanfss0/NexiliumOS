@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Executado como root (pkexec) pelo nexiliumos-installer.
+# Run as root (pkexec) by nexiliumos-installer.
 #
-# O "calamares -c" recebe um DIRETÓRIO, não um arquivo, e dentro dele só lê
-# "settings.conf". Por isso ativamos o modo escolhido copiando-o para o
-# caminho padrão e abrimos o Calamares sem -c.
+# "calamares -c" takes a DIRECTORY, not a file, and only reads "settings.conf"
+# inside it. So the chosen mode is activated by copying it to the default path,
+# and Calamares is opened without -c.
 set -euo pipefail
 
 case "${1:-}" in
     offline | online) ;;
     *)
-        echo "uso: $0 offline|online" >&2
+        echo "usage: $0 offline|online" >&2
         exit 2
         ;;
 esac
