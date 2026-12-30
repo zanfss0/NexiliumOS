@@ -84,11 +84,20 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      # Com o secret GOFILE_TOKEN a ISO vai para a conta do Gofile; sem ele, o
+      # envio é anônimo. No release o Gofile é só um extra e não derruba o job.
       - name: Upload Gofile
-        if: github.ref_type != 'tag'
+        continue-on-error: ${{ github.ref_type == 'tag' }}
+        env:
+          GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
         run: |
-          RESPONSE=$(curl -fsS --retry 3 --retry-all-errors -F "file=@output/NexiliumOS.iso" "https://upload.gofile.io/uploadfile?folderId=j3q")
-          echo "Response: $RESPONSE"
+          AUTH=()
+          if [ -n "$GOFILE_TOKEN" ]; then
+              AUTH=(-H "Authorization: Bearer $GOFILE_TOKEN")
+          fi
+          # A resposta não vai para o log: ela traz o token do envio anônimo.
+          RESPONSE=$(curl -fsS --retry 3 --retry-all-errors "${AUTH[@]}" -F "file=@output/NexiliumOS.iso" "https://upload.gofile.io/uploadfile")
+          echo "Status: $(echo "$RESPONSE" | jq -r .status)"
           # Sem link válido o jq -e falha, e o job também.
           LINK=$(echo "$RESPONSE" | jq -er 'select(.status == "ok") | .data.downloadPage')
           {
