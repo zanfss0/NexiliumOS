@@ -9,6 +9,7 @@ PACKAGES=(
     wget
     git
     nano
+    fastfetch
 
     # Kernel
     linux-image-amd64
