@@ -96,6 +96,7 @@ KDE_PACKAGES=(task-kde-desktop kde-standard kde-plasma-desktop plasma-desktop
 # The minimal install also drops what is common to any graphical interface.
 GRAPHICAL_PACKAGES=(sddm firefox-esr gnome-keyring gsettings-desktop-schemas
     xserver-xorg x11-xserver-utils mesa-utils libgl1-mesa-dri libglx-mesa0
+    fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-noto-mono
     task-desktop)
 
 purge_installed() {
