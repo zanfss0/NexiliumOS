@@ -154,10 +154,23 @@ echo "==> Cleaning up..."
 apt-get autoremove -y
 apt-get clean
 rm -rf /var/lib/apt/lists/*
+# Package changelogs take space and are available online ("apt changelog").
+find /usr/share/doc -type f -iname 'changelog*' -delete
 rm -rf /tmp/nexiliumos-build
 
 echo "==> Regenerating the initramfs (makes sure the live-boot hooks get into the initrd)..."
+# The GPU drivers and their firmware make up most of the live initrd. They are left
+# out of it because the system loads them from the squashfs right after booting.
+# The hook goes away afterwards: the installed system gets a regular initrd.
+LIVE_HOOK=/etc/initramfs-tools/hooks/zz-nexiliumos-live
+cat > "$LIVE_HOOK" << 'HOOK'
+#!/bin/sh
+[ "$1" = prereqs ] && exit 0
+sed -i -E '/^(amdgpu|i915|kvmgt|nouveau|radeon|xe)$/d' "$__MODULES_TO_ADD"
+HOOK
+chmod 755 "$LIVE_HOOK"
 COMPRESSLEVEL=19 update-initramfs -u -k all
+rm -f "$LIVE_HOOK"
 
 # Empty on purpose: systemd generates a new machine-id on every ISO boot. If the
 # file didn't exist, dbus and logind would fail and the graphical session would crash.
