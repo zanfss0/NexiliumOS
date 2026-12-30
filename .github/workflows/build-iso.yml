@@ -89,19 +89,28 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      # With the GOFILE_TOKEN secret the ISO goes to the Gofile account; without it,
-      # the upload is anonymous. In a release Gofile is an extra and can't fail the job.
+      # With the GOFILE_TOKEN secret the ISO goes to the Gofile account. Without it,
+      # or if that upload fails, it is sent anonymously. In a release Gofile is an
+      # extra and can't fail the job.
       - name: Upload to Gofile
         continue-on-error: ${{ github.ref_type == 'tag' }}
         env:
           GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
         run: |
-          AUTH=()
-          if [ -n "$GOFILE_TOKEN" ]; then
-              AUTH=(-H "Authorization: Bearer $GOFILE_TOKEN")
-          fi
+          upload() {
+              curl -fsS --retry 3 "$@" -F "file=@output/NexiliumOS.iso" "https://upload.gofile.io/uploadfile"
+          }
+          # Drops spaces or line breaks pasted along with the token.
+          TOKEN="$(printf '%s' "$GOFILE_TOKEN" | tr -d '[:space:]')"
           # The response is not logged: it contains the anonymous upload's token.
-          RESPONSE=$(curl -fsS --retry 3 --retry-all-errors "${AUTH[@]}" -F "file=@output/NexiliumOS.iso" "https://upload.gofile.io/uploadfile")
+          RESPONSE=""
+          if [ -n "$TOKEN" ]; then
+              RESPONSE="$(upload -H "Authorization: Bearer $TOKEN")" ||
+                  echo "::warning::Upload with GOFILE_TOKEN failed; trying an anonymous upload."
+          fi
+          if [ -z "$RESPONSE" ]; then
+              RESPONSE="$(upload --retry-all-errors)"
+          fi
           echo "Status: $(echo "$RESPONSE" | jq -r .status)"
           # Without a valid link jq -e fails, and so does the job.
           LINK=$(echo "$RESPONSE" | jq -er 'select(.status == "ok") | .data.downloadPage')
