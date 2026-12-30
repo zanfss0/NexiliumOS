@@ -9,6 +9,7 @@ PACKAGES=(
     wget
     git
     nano
+    fastfetch
 
     # Kernel
     linux-image-amd64
@@ -34,14 +35,15 @@ PACKAGES=(
     locales
 
     # Desktop: KDE Plasma
-    # (o suporte a Wayland já vem embutido no plasma-workspace no trixie/Plasma 6,
+    # (o suporte a Wayland já vem embutido no plasma-workspace no sid/Plasma 6,
     # não existe mais o pacote separado plasma-workspace-wayland)
     task-kde-desktop
     gsettings-desktop-schemas
     gnome-keyring
 
-    # Display Manager: GDM
-    gdm3
+    # Display Manager: SDDM
+    # (nativo do KDE; o gdm3 no sid depende do gnome-shell inteiro)
+    sddm
 
     # Suporte gráfico (Xorg/Xwayland + fallback de renderização)
     xserver-xorg
@@ -49,13 +51,18 @@ PACKAGES=(
     libgl1-mesa-dri
     libglx-mesa0
 
+    # Tela de boot
+    plymouth
+    plymouth-label
+
     # Navegador
     firefox-esr
 
     # Instalador
+    # (sem calamares-settings-debian: a config completa está em config/calamares)
     calamares
-    calamares-settings-debian
     kdialog
+    x11-xserver-utils
     parted
     dosfstools
     rsync
@@ -65,8 +72,50 @@ PACKAGES=(
     grub-common
     os-prober
     efibootmgr
+    console-setup
 
-    # VirtualBox Guest Additions (necessário para o virtualbox-guest-dkms compilar)
+    # Instalação com disco criptografado (LUKS)
+    cryptsetup
+    cryptsetup-initramfs
+    keyutils
+
+    # Compilação de módulos de kernel (ex: VirtualBox Guest Additions)
     build-essential
     dkms
+)
+
+# Firmwares (inclusive non-free): Wi-Fi, vídeo, áudio e Bluetooth funcionando já
+# no live e no sistema instalado. Não dependem da versão do kernel, então servem
+# ao estável e ao LTS. Ficam separados porque o Debian às vezes divide ou renomeia
+# esses pacotes: um nome que sumir vira aviso em vez de derrubar o build.
+FIRMWARE=(
+    firmware-linux
+    firmware-linux-free
+    firmware-linux-nonfree
+    firmware-misc-nonfree
+
+    # Vídeo
+    firmware-amd-graphics
+    firmware-intel-graphics
+    firmware-nvidia-graphics
+
+    # Wi-Fi e rede
+    firmware-iwlwifi
+    firmware-realtek
+    firmware-atheros
+    firmware-brcm80211
+    firmware-mediatek
+    firmware-libertas
+    firmware-ti-connectivity
+    firmware-bnx2
+    firmware-bnx2x
+
+    # Áudio e Bluetooth
+    firmware-sof-signed
+    firmware-intel-sound
+    bluez-firmware
+
+    # Microcódigo do processador
+    intel-microcode
+    amd64-microcode
 )

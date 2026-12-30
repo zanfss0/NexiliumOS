@@ -1,0 +1,9 @@
+// Só no live: o liveuser abre o instalador sem senha.
+// Removido do sistema instalado pelo target-setup.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.nexiliumos.installer.run" &&
+        subject.user == "liveuser" && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

@@ -1,6 +1,10 @@
+PRETTY_NAME="NexiliumOS 1.0 (Sid)"
 NAME="NexiliumOS"
-VERSION="0.1"
+VERSION="1.0 (Sid)"
+VERSION_ID="1.0"
+VERSION_CODENAME=sid
 ID=nexiliumos
 ID_LIKE=debian
-PRETTY_NAME="NexiliumOS Rolling"
 HOME_URL="https://github.com/zanfss0/NexiliumOS"
+SUPPORT_URL="https://github.com/zanfss0/NexiliumOS/issues"
+BUG_REPORT_URL="https://github.com/zanfss0/NexiliumOS/issues"
